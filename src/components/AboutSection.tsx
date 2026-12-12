@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { siteConfig } from '@/config/siteConfig';
 import { StudioDeviceFrame } from '@/components/StudioDeviceFrame';
+import { SignatureStroke } from '@/components/SignatureStroke';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import './AboutSection.css';
 
@@ -61,6 +62,7 @@ export function AboutSection() {
               name={siteConfig.brand.fullName}
               designation="Creative Developer"
             />
+            <SignatureStroke text="S.Jeevanandham" />
           </div>
 
           <div className="about__copy-col">

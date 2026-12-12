@@ -1,0 +1,105 @@
+.signature-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  cursor: pointer;
+  user-select: none;
+  background: none;
+  border: none;
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.signature-block:hover {
+  background-color: rgba(244, 240, 232, 0.03);
+}
+
+.signature-canvas {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.signature-text {
+  font-family: 'Sacramento', 'Instrument Serif', cursive, serif;
+  font-size: clamp(2.1rem, 3.6vw, 2.85rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.015em;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  opacity: 0.25;
+  transition: clip-path 1.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
+}
+
+.signature-block--drawn .signature-text {
+  clip-path: inset(0 0% 0 0);
+  opacity: 1;
+}
+
+.signature-flourish {
+  width: clamp(190px, 24vw, 260px);
+  height: 22px;
+  overflow: visible;
+  margin-top: -0.35rem;
+}
+
+.signature-flourish__path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 290;
+  stroke-dashoffset: 290;
+  transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
+}
+
+.signature-block--drawn .signature-flourish__path {
+  stroke-dashoffset: 0;
+}
+
+.signature-flourish__dot {
+  fill: var(--accent);
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: center;
+  transition: opacity 280ms ease 1.75s, transform 320ms var(--ease-expo) 1.75s;
+}
+
+.signature-block--drawn .signature-flourish__dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.signature-caption {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-text {
+    clip-path: none;
+    opacity: 1;
+    transition: none;
+  }
+
+  .signature-flourish__path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .signature-flourish__dot {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
