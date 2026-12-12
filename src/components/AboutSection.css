@@ -6,10 +6,17 @@
 }
 
 .about__device-col {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
+}
+
+.about__device-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .about__copy-col {

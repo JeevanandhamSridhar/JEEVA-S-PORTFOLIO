@@ -1,9 +1,11 @@
 .device-stage {
   position: relative;
-  width: min(100%, 380px);
+  width: clamp(270px, 28vw, 375px);
+  max-width: 100%;
   padding-block: 0.75rem 1.75rem;
   perspective: 1500px;
   margin-inline: auto;
+  flex-shrink: 0;
 }
 
 /* Studio rim backdrop glow behind phone */

@@ -89,7 +89,6 @@ export const siteConfig = {
 
   about: {
     portraits: {
-      studio: '/images/jeeva-portrait-studio.jpg',
       dark: '/images/jeeva-portrait-dark.jpg',
     },
     headline: 'Engineering interfaces with editorial clarity and real-time depth.',

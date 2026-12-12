@@ -40,10 +40,6 @@ export function AboutSection() {
       src: siteConfig.about.portraits.dark,
       alt: `Editorial portrait of ${siteConfig.brand.fullName}`,
     },
-    {
-      src: siteConfig.about.portraits.studio,
-      alt: `Studio portrait of ${siteConfig.brand.fullName}`,
-    },
   ];
 
   return (
@@ -57,7 +53,7 @@ export function AboutSection() {
         {/* Aligned Studio Phone + Editorial Copy Row */}
         <div className="about__intro-grid">
           <div className="about__device-col">
-            <div data-about-reveal>
+            <div className="about__device-wrap" data-about-reveal>
               <StudioDeviceFrame
                 images={portraitImages}
                 name={siteConfig.brand.fullName}
