@@ -86,6 +86,11 @@
   box-shadow: 0 0 12px var(--accent);
 }
 
+.hero__status-dot--booked {
+  background-color: #fbbf24;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
+}
+
 .hero__title-block {
   max-width: 1120px;
 }

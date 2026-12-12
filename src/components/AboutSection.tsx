@@ -56,12 +56,14 @@ export function AboutSection() {
       <div className="container">
         {/* Aligned Studio Phone + Editorial Copy Row */}
         <div className="about__intro-grid">
-          <div className="about__device-col" data-about-reveal>
-            <StudioDeviceFrame
-              images={portraitImages}
-              name={siteConfig.brand.fullName}
-              designation="Creative Developer"
-            />
+          <div className="about__device-col">
+            <div data-about-reveal>
+              <StudioDeviceFrame
+                images={portraitImages}
+                name={siteConfig.brand.fullName}
+                designation="Creative Developer"
+              />
+            </div>
             <SignatureStroke text="S.Jeevanandham" />
           </div>
 

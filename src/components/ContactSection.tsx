@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { siteConfig } from '@/config/siteConfig';
+import { useAvailability } from '@/context/AvailabilityContext';
 import './ContactSection.css';
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
+  const { availability } = useAvailability();
 
   const handleCopyEmail = async () => {
     try {
@@ -12,7 +15,6 @@ export function ContactSection() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      // Fallback if clipboard API is unavailable
       window.location.href = `mailto:${siteConfig.contact.email}`;
     }
   };
@@ -26,10 +28,15 @@ export function ContactSection() {
       <div className="container">
         <div className="contact__panel">
           <div className="contact__top">
-            <span className="eyebrow">05 // Contact & Collaboration</span>
+            <span className="eyebrow">05 // Contact &amp; Collaboration</span>
             <div className="contact__availability">
-              <span className="hero__status-dot" aria-hidden="true" />
-              <span>{siteConfig.availability.statement}</span>
+              <span
+                className={`hero__status-dot ${
+                  !availability.active ? 'hero__status-dot--booked' : ''
+                }`}
+                aria-hidden="true"
+              />
+              <span>{availability.statement}</span>
             </div>
           </div>
 
@@ -102,7 +109,16 @@ export function ContactSection() {
             © {new Date().getFullYear()} {siteConfig.brand.fullName} —{' '}
             {siteConfig.brand.title}
           </span>
-          <span className="mono-label">{siteConfig.availability.responseNote}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
+            <span className="mono-label">{availability.responseNote}</span>
+            <Link
+              to="/admin"
+              className="mono-label"
+              style={{ color: 'var(--ink-muted)', opacity: 0.72 }}
+            >
+              Availability Admin
+            </Link>
+          </div>
         </footer>
       </div>
     </section>

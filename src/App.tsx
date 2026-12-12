@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from '@/components/Navbar';
 import { HomePage } from '@/pages/HomePage';
+import { AvailabilityProvider } from '@/context/AvailabilityContext';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,6 +13,12 @@ gsap.registerPlugin(ScrollTrigger);
 const ProjectDetailPage = lazy(() =>
   import('@/pages/ProjectDetailPage').then((mod) => ({
     default: mod.ProjectDetailPage,
+  }))
+);
+
+const AdminPage = lazy(() =>
+  import('@/pages/AdminPage').then((mod) => ({
+    default: mod.AdminPage,
   }))
 );
 
@@ -138,6 +145,20 @@ function PortfolioShell() {
           }
         />
         <Route
+          path="/admin"
+          element={
+            <Suspense
+              fallback={
+                <main className="admin-page container">
+                  <p className="mono-label">Loading admin console…</p>
+                </main>
+              }
+            >
+              <AdminPage />
+            </Suspense>
+          }
+        />
+        <Route
           path="*"
           element={<HomePage onNavigateSection={handleNavigateSection} />}
         />
@@ -148,8 +169,10 @@ function PortfolioShell() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <PortfolioShell />
-    </BrowserRouter>
+    <AvailabilityProvider>
+      <BrowserRouter>
+        <PortfolioShell />
+      </BrowserRouter>
+    </AvailabilityProvider>
   );
 }

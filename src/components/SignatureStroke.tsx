@@ -13,6 +13,7 @@ export function SignatureStroke({
 }: SignatureStrokeProps) {
   const [drawn, setDrawn] = useState(false);
   const blockRef = useRef<HTMLButtonElement>(null);
+  const timerRef = useRef<number | null>(null);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -24,26 +25,43 @@ export function SignatureStroke({
     const node = blockRef.current;
     if (!node) return;
 
+    const triggerDraw = () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        setDrawn(true);
+      }, 160);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setDrawn(true);
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.75) {
+            triggerDraw();
+          } else if (!entry.isIntersecting) {
+            // Reset when scrolled completely out of view so it freshly signs on arrival
+            if (timerRef.current) window.clearTimeout(timerRef.current);
+            setDrawn(false);
           }
         });
       },
-      { threshold: 0.35 }
+      {
+        threshold: [0, 0.75],
+        rootMargin: '0px 0px -6% 0px',
+      }
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
   }, [reducedMotion]);
 
   const handleReplay = () => {
     if (reducedMotion) return;
     setDrawn(false);
     window.requestAnimationFrame(() => {
-      window.setTimeout(() => setDrawn(true), 60);
+      window.setTimeout(() => setDrawn(true), 70);
     });
   };
 

@@ -1,0 +1,109 @@
+.admin-page {
+  padding-top: clamp(6.5rem, 12vh, 9rem);
+  padding-bottom: var(--section-space);
+}
+
+.admin-card {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-graphite);
+  display: grid;
+  gap: 1.75rem;
+}
+
+.admin-header {
+  display: grid;
+  gap: 0.65rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.admin-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.admin-toggle-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.admin-toggle-btn {
+  padding: 1.1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line-subtle);
+  background-color: rgba(9, 9, 11, 0.72);
+  text-align: left;
+  display: grid;
+  gap: 0.35rem;
+  transition: border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.admin-toggle-btn--active {
+  border-color: var(--accent-border);
+  background-color: rgba(232, 255, 90, 0.08);
+}
+
+.admin-toggle-btn--booked {
+  border-color: rgba(245, 158, 11, 0.55);
+  background-color: rgba(245, 158, 11, 0.08);
+}
+
+.admin-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.admin-input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
+  font: inherit;
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.admin-feedback {
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background-color: rgba(9, 9, 11, 0.8);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.admin-note-box {
+  padding: 1.1rem 1.25rem;
+  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  background-color: rgba(9, 9, 11, 0.55);
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  display: grid;
+  gap: 0.45rem;
+}
+
+@media (max-width: 640px) {
+  .admin-toggle-group {
+    grid-template-columns: 1fr;
+  }
+}

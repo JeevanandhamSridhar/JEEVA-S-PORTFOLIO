@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { siteConfig } from '@/config/siteConfig';
+import { useAvailability } from '@/context/AvailabilityContext';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useWebGLSupport } from '@/hooks/useWebGLSupport';
 import './HeroSection.css';
@@ -65,6 +66,7 @@ export function HeroSection({ onNavigateSection }: HeroSectionProps) {
 
   const reducedMotion = useReducedMotion();
   const { shouldUseLightweightFallback } = useWebGLSupport();
+  const { availability } = useAvailability();
 
   useEffect(() => {
     if (reducedMotion || !heroRef.current) return;
@@ -128,8 +130,17 @@ export function HeroSection({ onNavigateSection }: HeroSectionProps) {
         <div className="hero__top-meta" data-hero-reveal>
           <span className="eyebrow">01 // {siteConfig.brand.title}</span>
           <div className="hero__status-pill">
-            <span className="hero__status-dot" aria-hidden="true" />
-            <span>{siteConfig.brand.locationLabel}</span>
+            <span
+              className={`hero__status-dot ${
+                !availability.active ? 'hero__status-dot--booked' : ''
+              }`}
+              aria-hidden="true"
+            />
+            <span>
+              {availability.active
+                ? `${siteConfig.brand.fullName} // AVAILABLE`
+                : `${siteConfig.brand.fullName} // BOOKED`}
+            </span>
           </div>
         </div>
 

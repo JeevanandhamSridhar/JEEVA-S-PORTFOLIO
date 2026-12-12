@@ -5,6 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Activity,
   ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
   Code2,
   Globe,
   Layers,
@@ -202,6 +204,7 @@ export function WorkShowcase() {
   const [selectedCategory, setSelectedCategory] = useState<
     'All' | ProjectCategory
   >('All');
+  const [showAllProjects, setShowAllProjects] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
 
@@ -218,31 +221,58 @@ export function WorkShowcase() {
     [selectedCategory]
   );
 
-  const { walkthroughProjects, archiveProjects } = useMemo(
-    () => ({
-      walkthroughProjects: filteredProjects.filter((p) =>
+  // When 'All' is selected and not expanded, keep scroll concise:
+  // show minimum 2 completed flagship walkthroughs + compact pipeline status bar + View More toggle
+  const isCompactMode = selectedCategory === 'All' && !showAllProjects;
+
+  const { visibleWalkthroughs, visibleArchive, pipelineProjects, hiddenCount } =
+    useMemo(() => {
+      const allWalkthroughs = filteredProjects.filter((p) =>
         Boolean(p.interactiveDemo)
-      ),
-      archiveProjects: filteredProjects.filter((p) => !p.interactiveDemo),
-    }),
-    [filteredProjects]
-  );
+      );
+      const allArchive = filteredProjects.filter((p) => !p.interactiveDemo);
+
+      if (!isCompactMode) {
+        return {
+          visibleWalkthroughs: allWalkthroughs,
+          visibleArchive: allArchive,
+          pipelineProjects: projects.filter((p) => p.stage !== 'published'),
+          hiddenCount: 0,
+        };
+      }
+
+      const topCompleted = allWalkthroughs
+        .filter((p) => p.stage === 'published')
+        .slice(0, 2);
+
+      const remainingProjects = filteredProjects.filter(
+        (p) => !topCompleted.some((shown) => shown.slug === p.slug)
+      );
+
+      return {
+        visibleWalkthroughs: topCompleted,
+        visibleArchive: [],
+        pipelineProjects: projects.filter((p) => p.stage !== 'published'),
+        hiddenCount: remainingProjects.length,
+      };
+    }, [filteredProjects, isCompactMode]);
 
   useEffect(() => {
-    if (reducedMotion || !sectionRef.current) return;
+    if (reducedMotion || !sectionRef.current || visibleArchive.length === 0)
+      return;
 
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray<HTMLElement>('[data-project-row]');
       cards.forEach((card) => {
         gsap.from(card, {
-          y: 36,
+          y: 32,
           opacity: 0,
-          duration: 0.85,
+          duration: 0.75,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: card,
-            start: 'top 86%',
+            start: 'top 88%',
             once: true,
           },
         });
@@ -250,9 +280,23 @@ export function WorkShowcase() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [archiveProjects, reducedMotion]);
+  }, [visibleArchive, reducedMotion]);
 
   const handleJumpToInteractive = (slug: string) => {
+    const isHiddenWalkthrough = !visibleWalkthroughs.some(
+      (p) => p.slug === slug
+    );
+    if (isHiddenWalkthrough) {
+      setShowAllProjects(true);
+      window.setTimeout(() => {
+        const el = document.getElementById(`interactive-${slug}`);
+        if (el) {
+          el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        }
+      }, 90);
+      return;
+    }
+
     const el = document.getElementById(`interactive-${slug}`);
     if (el) {
       el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -277,8 +321,8 @@ export function WorkShowcase() {
 
           <p className="work-section__intro">
             Pull any volume from the 3D bookshelf to inspect its cover and
-            architecture, or scroll below into the live interactive walkthroughs
-            and college/freelance project index.
+            stack, explore featured completed builds below, or expand the full
+            project archive anytime.
           </p>
         </div>
 
@@ -296,7 +340,10 @@ export function WorkShowcase() {
               className={`work-filter-btn ${
                 selectedCategory === category ? 'work-filter-btn--active' : ''
               }`}
-              onClick={() => setSelectedCategory(category)}
+              onClick={() => {
+                setSelectedCategory(category);
+                if (category !== 'All') setShowAllProjects(true);
+              }}
             >
               {category}
             </button>
@@ -309,17 +356,88 @@ export function WorkShowcase() {
           onJumpToInteractive={handleJumpToInteractive}
         />
 
-        {/* Scroll-synced Interactive Walkthroughs */}
-        {walkthroughProjects.length > 0 && (
-          <InteractiveProjectWalkthrough featuredProjects={walkthroughProjects} />
+        {/* Featured Completed Walkthroughs (capped to 2 in compact view) */}
+        {visibleWalkthroughs.length > 0 && (
+          <InteractiveProjectWalkthrough featuredProjects={visibleWalkthroughs} />
         )}
 
-        {/* Remaining Repositories in the active filter */}
-        {archiveProjects.length > 0 && (
-          <>
-            <div className="work-archive-header">
+        {/* Active In-Progress / Processing Pipeline Status Bar */}
+        {pipelineProjects.length > 0 && selectedCategory === 'All' && (
+          <div className="work-pipeline" aria-label="In-progress projects status">
+            <div className="work-pipeline__header">
               <span className="eyebrow">
-                Additional Builds &amp; Repositories ({archiveProjects.length})
+                Active Pipeline // In-Progress &amp; Discovery
+              </span>
+              <span className="mono-label" style={{ color: 'var(--ink-muted)' }}>
+                Honest live build status
+              </span>
+            </div>
+
+            <div className="work-pipeline__grid">
+              {pipelineProjects.map((proj) => {
+                const progressPct =
+                  proj.stage === 'in-development' ? 60 : 25;
+                return (
+                  <Link
+                    key={proj.slug}
+                    to={`/work/${proj.slug}`}
+                    className="pipeline-item"
+                  >
+                    <div className="pipeline-item__top">
+                      <span className="mono-label" style={{ color: 'var(--accent)' }}>
+                        {proj.index} // {proj.stageBadge}
+                      </span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </div>
+                    <div className="pipeline-item__title">{proj.title}</div>
+                    <div className="pipeline-track" aria-hidden="true">
+                      <div
+                        className="pipeline-track__fill"
+                        style={{ width: `${progressPct}%` }}
+                      />
+                    </div>
+                    <span className="mono-label" style={{ color: 'var(--ink-secondary)' }}>
+                      {proj.stage === 'in-development'
+                        ? 'Building in Progress'
+                        : 'Awaiting Client Requirements'}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* View More / Show Fewer Toggle for Shorter Initial Scroll */}
+        {selectedCategory === 'All' && (
+          <div className="work-expand-row">
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => setShowAllProjects((prev) => !prev)}
+              aria-expanded={showAllProjects}
+            >
+              {showAllProjects ? (
+                <>
+                  <span>Show Fewer Projects</span>
+                  <ChevronUp size={16} aria-hidden="true" />
+                </>
+              ) : (
+                <>
+                  <span>View More Projects ({hiddenCount} more)</span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </>
+              )}
+            </button>
+          </div>
+        )}
+
+        {/* Expanded Additional Repositories */}
+        {visibleArchive.length > 0 && (
+          <>
+            <div className="work-archive-header" style={{ marginTop: '3rem' }}>
+              <span className="eyebrow">
+                More Projects &amp; Repositories ({visibleArchive.length})
               </span>
               <span className="mono-label" style={{ color: 'var(--ink-muted)' }}>
                 College Research · Startup Freelance · In-Progress Work
@@ -327,7 +445,7 @@ export function WorkShowcase() {
             </div>
 
             <div className="work-list">
-              {archiveProjects.map((project, idx) => {
+              {visibleArchive.map((project, idx) => {
                 const isReversed = idx % 2 === 1;
                 return (
                   <article

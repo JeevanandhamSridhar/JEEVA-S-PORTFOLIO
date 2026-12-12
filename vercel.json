@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|projects/|images/|favicon\\.svg|og-preview\\.svg|robots\\.txt).*)",
+      "source": "/((?!api/|assets/|projects/|images/|favicon\\.svg|og-preview\\.svg|robots\\.txt).*)",
       "destination": "/index.html"
     }
   ],

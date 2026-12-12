@@ -1,6 +1,6 @@
 .device-stage {
   position: relative;
-  width: min(100%, 388px);
+  width: min(100%, 380px);
   padding-block: 0.75rem 1.75rem;
   perspective: 1500px;
   margin-inline: auto;
@@ -9,13 +9,13 @@
 /* Studio rim backdrop glow behind phone */
 .device-stage__halo {
   position: absolute;
-  inset: 12% 8%;
+  inset: 10% 6%;
   border-radius: 999px;
   background: radial-gradient(
     circle at 50% 42%,
-    rgba(244, 240, 232, 0.11) 0%,
-    rgba(232, 255, 90, 0.06) 38%,
-    transparent 70%
+    rgba(244, 240, 232, 0.14) 0%,
+    rgba(232, 255, 90, 0.07) 40%,
+    transparent 72%
   );
   filter: blur(28px);
   pointer-events: none;
@@ -32,7 +32,7 @@
   border-radius: 999px;
   background: radial-gradient(
     ellipse at center,
-    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.78) 0%,
     transparent 72%
   );
   filter: blur(6px);
@@ -45,7 +45,7 @@
   width: 100%;
   aspect-ratio: 9 / 19;
   transform-style: preserve-3d;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
@@ -55,27 +55,37 @@
   width: 100%;
   height: 100%;
   padding: 11px;
-  border-radius: 44px;
+  border-radius: 46px;
   background: linear-gradient(
     145deg,
-    #35363f 0%,
-    #191a20 35%,
-    #0e0f13 70%,
-    #2a2b33 100%
+    #454754 0%,
+    #1d1e26 28%,
+    #0e0f14 68%,
+    #353742 100%
   );
-  border: 1px solid rgba(244, 240, 232, 0.22);
+  border: 1.5px solid rgba(244, 240, 232, 0.28);
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.22),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.8),
-    0 32px 68px rgba(0, 0, 0, 0.72);
+    inset 0 1px 3px rgba(255, 255, 255, 0.28),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.85),
+    0 34px 72px rgba(0, 0, 0, 0.78);
   transform-style: preserve-3d;
+}
+
+/* Outer metallic side rim thickness hint */
+.device-chassis::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 43px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  pointer-events: none;
 }
 
 /* Side hardware buttons */
 .device-btn {
   position: absolute;
   width: 3px;
-  background: linear-gradient(to bottom, #454652, #1d1e24);
+  background: linear-gradient(to bottom, #545664, #1d1e24);
   border-radius: 2px;
   pointer-events: none;
 }
@@ -103,26 +113,39 @@
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 34px;
+  border-radius: 36px;
   overflow: hidden;
   background-color: #09090b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.75);
   cursor: pointer;
 }
 
-/* Subtle Dynamic Island pill */
+/* Realistic Dynamic Island with subtle camera lens reflection */
 .device-island {
   position: absolute;
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 4;
-  width: 82px;
-  height: 22px;
+  width: 86px;
+  height: 23px;
   border-radius: 999px;
-  background-color: #050507;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background-color: #040406;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 7px;
   pointer-events: none;
+}
+
+.device-island__lens {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #3b4b75, #0a0c14 70%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .device-slide {
@@ -157,24 +180,25 @@
   pointer-events: none;
   background: radial-gradient(
     circle at var(--mx, 35%) var(--my, 25%),
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.03) 26%,
-    transparent 58%
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.04) 26%,
+    transparent 60%
   );
 }
 
-/* Clean Name & Designation Scrim — ZERO Buttons */
+/* Centered Name & Designation Scrim — ZERO Buttons */
 .device-caption {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 4;
-  padding: 3.25rem 1.35rem 1.45rem;
+  padding: 3.5rem 1rem 0.75rem;
+  text-align: center;
   background: linear-gradient(
     to top,
     rgba(9, 9, 11, 0.96) 0%,
-    rgba(9, 9, 11, 0.65) 56%,
+    rgba(9, 9, 11, 0.68) 58%,
     transparent 100%
   );
   pointer-events: none;
@@ -182,20 +206,31 @@
 
 .device-caption__name {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: clamp(0.86rem, 3.1vw, 1.04rem);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
   color: var(--ink-primary);
-  line-height: 1.1;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .device-caption__role {
-  margin-top: 0.35rem;
+  margin-top: 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.device-home-bar {
+  width: 96px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(244, 240, 232, 0.42);
+  margin: 0.85rem auto 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -211,16 +246,20 @@
 
 @media (max-width: 767px) {
   .device-stage {
-    width: min(100%, 300px);
-    padding-block: 0.5rem 1.25rem;
+    width: min(100%, 305px);
+    padding-block: 0.5rem 1.35rem;
   }
 
   .device-chassis {
     padding: 9px;
-    border-radius: 38px;
+    border-radius: 40px;
+  }
+
+  .device-chassis::before {
+    border-radius: 37px;
   }
 
   .device-screen {
-    border-radius: 30px;
+    border-radius: 31px;
   }
 }
