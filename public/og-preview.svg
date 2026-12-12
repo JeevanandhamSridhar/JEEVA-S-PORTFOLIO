@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#09090B" />
+  <g opacity="0.14" stroke="#F4F0E8" stroke-width="1">
+    <line x1="80" y1="0" x2="80" y2="630" />
+    <line x1="1120" y1="0" x2="1120" y2="630" />
+    <line x1="0" y1="90" x2="1200" y2="90" />
+    <line x1="0" y1="540" x2="1200" y2="540" />
+  </g>
+  <circle cx="930" cy="315" r="190" stroke="#F4F0E8" stroke-opacity="0.18" stroke-width="1" />
+  <circle cx="930" cy="315" r="130" stroke="#E8FF5A" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6 8" />
+  <circle cx="930" cy="315" r="54" fill="#16161B" stroke="#F4F0E8" stroke-opacity="0.35" stroke-width="1.5" />
+  <circle cx="930" cy="315" r="10" fill="#E8FF5A" />
+  <text x="80" y="150" fill="#9B9A94" font-family="monospace" font-size="18" letter-spacing="4">JEEVANANDHAM S // DIGITAL EXPERIENCES</text>
+  <text x="76" y="320" fill="#F4F0E8" font-family="sans-serif" font-weight="800" font-size="136" letter-spacing="-4">JEEVA</text>
+  <text x="80" y="395" fill="#F4F0E8" fill-opacity="0.88" font-family="sans-serif" font-size="28">Creative Developer building digital experiences</text>
+  <text x="80" y="435" fill="#9B9A94" font-family="sans-serif" font-size="28">at the intersection of design, technology and intelligence.</text>
+  <rect x="80" y="490" width="12" height="12" fill="#E8FF5A" />
+  <text x="108" y="502" fill="#E8FF5A" font-family="monospace" font-size="16" letter-spacing="2">JEEVASRIDHAR80@GMAIL.COM</text>
+</svg>

@@ -1,0 +1,226 @@
+.device-stage {
+  position: relative;
+  width: min(100%, 388px);
+  padding-block: 0.75rem 1.75rem;
+  perspective: 1500px;
+  margin-inline: auto;
+}
+
+/* Studio rim backdrop glow behind phone */
+.device-stage__halo {
+  position: absolute;
+  inset: 12% 8%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(244, 240, 232, 0.11) 0%,
+    rgba(232, 255, 90, 0.06) 38%,
+    transparent 70%
+  );
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Ground studio shadow */
+.device-stage__shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0.35rem;
+  height: 22px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.72) 0%,
+    transparent 72%
+  );
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.device-3d {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 9 / 19;
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Machined Dark Titanium Chassis */
+.device-chassis {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 11px;
+  border-radius: 44px;
+  background: linear-gradient(
+    145deg,
+    #35363f 0%,
+    #191a20 35%,
+    #0e0f13 70%,
+    #2a2b33 100%
+  );
+  border: 1px solid rgba(244, 240, 232, 0.22);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.8),
+    0 32px 68px rgba(0, 0, 0, 0.72);
+  transform-style: preserve-3d;
+}
+
+/* Side hardware buttons */
+.device-btn {
+  position: absolute;
+  width: 3px;
+  background: linear-gradient(to bottom, #454652, #1d1e24);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.device-btn--power {
+  right: -3px;
+  top: 28%;
+  height: 54px;
+}
+
+.device-btn--vol-up {
+  left: -3px;
+  top: 22%;
+  height: 38px;
+}
+
+.device-btn--vol-down {
+  left: -3px;
+  top: 31%;
+  height: 38px;
+}
+
+/* Inner Glass Display */
+.device-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 34px;
+  overflow: hidden;
+  background-color: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+/* Subtle Dynamic Island pill */
+.device-island {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 82px;
+  height: 22px;
+  border-radius: 999px;
+  background-color: #050507;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.device-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 900ms var(--ease-expo),
+    transform 1100ms var(--ease-expo);
+}
+
+.device-slide--active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.device-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  user-select: none;
+}
+
+/* Studio Glass Specular Reflection */
+.device-glass-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 35%) var(--my, 25%),
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.03) 26%,
+    transparent 58%
+  );
+}
+
+/* Clean Name & Designation Scrim — ZERO Buttons */
+.device-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 3.25rem 1.35rem 1.45rem;
+  background: linear-gradient(
+    to top,
+    rgba(9, 9, 11, 0.96) 0%,
+    rgba(9, 9, 11, 0.65) 56%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.device-caption__name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  line-height: 1.1;
+}
+
+.device-caption__role {
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device-3d {
+    transform: none !important;
+  }
+
+  .device-slide {
+    transform: none;
+    transition: opacity 150ms ease;
+  }
+}
+
+@media (max-width: 767px) {
+  .device-stage {
+    width: min(100%, 300px);
+    padding-block: 0.5rem 1.25rem;
+  }
+
+  .device-chassis {
+    padding: 9px;
+    border-radius: 38px;
+  }
+
+  .device-screen {
+    border-radius: 30px;
+  }
+}

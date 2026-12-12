@@ -1,0 +1,110 @@
+import { useState } from 'react';
+import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { siteConfig } from '@/config/siteConfig';
+import './ContactSection.css';
+
+export function ContactSection() {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(siteConfig.contact.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Fallback if clipboard API is unavailable
+      window.location.href = `mailto:${siteConfig.contact.email}`;
+    }
+  };
+
+  return (
+    <section
+      id="contact"
+      className="section-shell contact-section__shell"
+      aria-labelledby="contact-heading"
+    >
+      <div className="container">
+        <div className="contact__panel">
+          <div className="contact__top">
+            <span className="eyebrow">05 // Contact & Collaboration</span>
+            <div className="contact__availability">
+              <span className="hero__status-dot" aria-hidden="true" />
+              <span>{siteConfig.availability.statement}</span>
+            </div>
+          </div>
+
+          <div className="contact__main">
+            <div>
+              <h2 id="contact-heading" className="contact__headline">
+                Let’s build something{' '}
+                <span className="serif-italic">distinctive</span> together.
+              </h2>
+
+              <div className="contact__email-row">
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="contact__email-link"
+                >
+                  {siteConfig.contact.email}
+                </a>
+
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={handleCopyEmail}
+                  aria-live="polite"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={14} aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} aria-hidden="true" />
+                      <span>Copy Email</span>
+                    </>
+                  )}
+                </button>
+
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="btn-primary"
+                >
+                  <Mail size={14} aria-hidden="true" />
+                  <span>Send Email</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="contact__socials" aria-label="Social links">
+              {siteConfig.socialLinks.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.href}
+                  target={social.external ? '_blank' : undefined}
+                  rel={social.external ? 'noreferrer' : undefined}
+                  className="contact__social-card"
+                >
+                  <div>
+                    <span className="contact__social-label">{social.label}</span>
+                    <span className="contact__social-handle">{social.handle}</span>
+                  </div>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <footer className="site-footer">
+          <span className="mono-label">
+            © {new Date().getFullYear()} {siteConfig.brand.fullName} —{' '}
+            {siteConfig.brand.title}
+          </span>
+          <span className="mono-label">{siteConfig.availability.responseNote}</span>
+        </footer>
+      </div>
+    </section>
+  );
+}
