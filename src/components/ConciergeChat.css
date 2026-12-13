@@ -1,0 +1,916 @@
+/* Portfolio Concierge Chat — Editorial Graphite & Electric Accent System */
+
+.concierge-root {
+  position: relative;
+  z-index: calc(var(--z-overlay) + 10);
+}
+
+.concierge-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Floating Bottom-Right Trigger Pill */
+.concierge-trigger {
+  position: fixed;
+  right: clamp(1rem, 2.5vw, 2rem);
+  bottom: clamp(1rem, 2.5vw, 2rem);
+  z-index: calc(var(--z-overlay) + 12);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.78rem 1.25rem;
+  border-radius: 999px;
+  background-color: var(--bg-graphite);
+  color: var(--ink-primary);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(232, 255, 90, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(14px);
+  transition: transform var(--duration-fast) var(--ease-expo),
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) var(--ease-expo),
+    background-color var(--duration-fast) ease;
+}
+
+.concierge-trigger:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background-color: var(--bg-elevated);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.68), 0 0 24px rgba(232, 255, 90, 0.14);
+}
+
+.concierge-trigger__dot {
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 999px;
+  background-color: var(--accent);
+  box-shadow: 0 0 10px rgba(232, 255, 90, 0.65);
+  flex-shrink: 0;
+}
+
+.concierge-trigger__dot--booked {
+  background-color: #f59e0b;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+}
+
+.concierge-trigger__icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Backdrop (visible on compact mobile viewports) */
+.concierge-backdrop {
+  display: none;
+}
+
+/* Desktop Floating Card */
+.concierge-drawer {
+  position: fixed;
+  right: clamp(1rem, 2.5vw, 2rem);
+  bottom: clamp(1rem, 2.5vw, 2rem);
+  z-index: calc(var(--z-overlay) + 15);
+  width: min(432px, calc(100vw - 2rem));
+  height: min(670px, calc(100dvh - 2.5rem));
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-graphite);
+  color: var(--ink-primary);
+  border: 1px solid var(--line-strong);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(244, 240, 232, 0.04);
+  animation: conciergeEnter var(--duration-base) var(--ease-expo);
+}
+
+@keyframes conciergeEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.concierge-drawer__grabber {
+  display: none;
+}
+
+/* Header */
+.concierge-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 0.9rem;
+  background-color: var(--bg-void);
+  border-bottom: 1px solid var(--line-subtle);
+  flex-shrink: 0;
+}
+
+.concierge-header__identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.concierge-header__top-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.concierge-header__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.concierge-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.concierge-status-badge--booked {
+  border-color: rgba(245, 158, 11, 0.45);
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #fbbf24;
+}
+
+.concierge-status-badge__dot {
+  width: 0.36rem;
+  height: 0.36rem;
+  border-radius: 999px;
+  background-color: currentColor;
+}
+
+.concierge-header__subtitle {
+  margin-top: 0.32rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.concierge-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.concierge-mode-btn {
+  padding: 0.42rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.concierge-mode-btn:hover,
+.concierge-mode-btn--active {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.concierge-close-btn {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-secondary);
+  transition: color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.concierge-close-btn:hover {
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+/* Message Stream */
+.concierge-stream {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background-color: var(--bg-void);
+  overscroll-behavior: contain;
+}
+
+.concierge-stream::-webkit-scrollbar {
+  width: 6px;
+}
+
+.concierge-stream::-webkit-scrollbar-thumb {
+  background-color: var(--line-strong);
+  border-radius: 999px;
+}
+
+.concierge-msg {
+  max-width: 92%;
+  padding: 0.82rem 0.95rem;
+  border-radius: 0.95rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.concierge-msg--assistant {
+  align-self: flex-start;
+  background-color: var(--bg-graphite);
+  border: 1px solid var(--line-subtle);
+  color: var(--ink-primary);
+  border-top-left-radius: 0.28rem;
+}
+
+.concierge-msg--user {
+  align-self: flex-end;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--accent-border);
+  color: var(--ink-primary);
+  border-top-right-radius: 0.28rem;
+}
+
+.concierge-msg--typing {
+  padding-block: 0.65rem;
+}
+
+.concierge-typing-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-secondary);
+}
+
+.concierge-msg__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.concierge-msg__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  white-space: pre-line;
+}
+
+/* Clickable Project Proof Cards */
+.concierge-proof-list {
+  margin-top: 0.78rem;
+  display: grid;
+  gap: 0.58rem;
+}
+
+.concierge-proof-card {
+  padding: 0.75rem 0.82rem;
+  border-radius: 0.78rem;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--line-subtle);
+  transition: border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.concierge-proof-card:hover {
+  border-color: var(--line-strong);
+  background-color: var(--bg-surface-hover);
+}
+
+.concierge-proof-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.concierge-proof-card__index {
+  color: var(--accent);
+}
+
+.concierge-proof-card__cat {
+  color: var(--ink-muted);
+}
+
+.concierge-proof-card__title {
+  margin-top: 0.28rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+.concierge-proof-card__desc {
+  margin-top: 0.22rem;
+  font-size: 0.76rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.concierge-proof-card__links {
+  margin-top: 0.58rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.concierge-proof-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+  transition: border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.concierge-proof-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.concierge-proof-link--primary {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.concierge-proof-link--primary:hover {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.concierge-proof-link--live {
+  border-color: rgba(244, 240, 232, 0.3);
+}
+
+.concierge-inline-cta {
+  margin-top: 0.72rem;
+}
+
+.concierge-brief-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: transform var(--duration-fast) var(--ease-expo);
+}
+
+.concierge-brief-cta-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Starter Prompt Chips */
+.concierge-prompts {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.58rem 0.9rem;
+  overflow-x: auto;
+  background-color: var(--bg-graphite);
+  border-top: 1px solid var(--line-subtle);
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.concierge-prompts::-webkit-scrollbar {
+  display: none;
+}
+
+.concierge-prompt-chip {
+  flex-shrink: 0;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.concierge-prompt-chip:hover:not(:disabled) {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+.concierge-prompt-chip--accent {
+  border-color: var(--accent-border);
+  color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+/* Chat Composer */
+.concierge-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.68rem 0.9rem;
+  background-color: var(--bg-graphite);
+  border-top: 1px solid var(--line-subtle);
+  flex-shrink: 0;
+}
+
+.concierge-composer__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.64rem 0.88rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+}
+
+.concierge-composer__input::placeholder {
+  color: var(--ink-muted);
+}
+
+.concierge-composer__input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.concierge-composer__send {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  flex-shrink: 0;
+  transition: opacity var(--duration-fast) ease, transform var(--duration-fast) var(--ease-expo);
+}
+
+.concierge-composer__send:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.concierge-composer__send:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+/* 3-Step Guided Project Brief */
+.concierge-brief {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.05rem 1.1rem;
+  background-color: var(--bg-void);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  overscroll-behavior: contain;
+}
+
+.concierge-brief__progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.concierge-brief__step-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.concierge-brief__bars {
+  display: grid;
+  grid-template-columns: repeat(3, 2.2rem);
+  gap: 0.35rem;
+}
+
+.concierge-brief__bar {
+  height: 3px;
+  border-radius: 999px;
+  background-color: var(--line-strong);
+}
+
+.concierge-brief__bar--active {
+  background-color: var(--accent);
+}
+
+.concierge-brief__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex: 1;
+}
+
+.concierge-brief__heading {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.concierge-brief__sub {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.concierge-option-grid {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.concierge-option-card {
+  width: 100%;
+  text-align: left;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-graphite);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.concierge-option-card:hover {
+  border-color: var(--ink-secondary);
+  background-color: var(--bg-elevated);
+}
+
+.concierge-option-card--selected {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.concierge-option-card__title {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.concierge-option-card--selected .concierge-option-card__title {
+  color: var(--accent);
+}
+
+.concierge-option-card__hint {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.concierge-form-fields {
+  display: grid;
+  gap: 0.68rem;
+}
+
+.concierge-field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.concierge-field label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.concierge-field input,
+.concierge-field textarea {
+  width: 100%;
+  padding: 0.62rem 0.8rem;
+  border-radius: 0.68rem;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg-graphite);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.concierge-field input:focus,
+.concierge-field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.concierge-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.concierge-form-error {
+  font-size: 0.78rem;
+  color: #fca5a5;
+}
+
+.concierge-brief__footer-nav {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.concierge-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.concierge-nav-btn--ghost {
+  border: 1px solid var(--line-strong);
+  color: var(--ink-secondary);
+}
+
+.concierge-nav-btn--ghost:hover {
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+.concierge-nav-btn--primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.concierge-nav-btn--primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Submitted Summary & WhatsApp Hero */
+.concierge-done__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+
+.concierge-summary-box {
+  padding: 0.78rem 0.9rem;
+  border-radius: 0.85rem;
+  background-color: var(--bg-graphite);
+  border: 1px solid var(--line-subtle);
+  display: grid;
+  gap: 0.42rem;
+  font-size: 0.8rem;
+}
+
+.concierge-summary-box > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.concierge-summary-box dt {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.concierge-summary-box dd {
+  color: var(--ink-primary);
+  text-align: right;
+  word-break: break-word;
+}
+
+.concierge-whatsapp-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.85rem;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Direct Mobile Hand-off Footer Strip */
+.concierge-handoff {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  background-color: var(--bg-void);
+  border-top: 1px solid var(--line-subtle);
+  flex-shrink: 0;
+}
+
+.concierge-handoff__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-subtle);
+  background-color: var(--bg-graphite);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.concierge-handoff__btn:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
+.concierge-handoff__btn--wa {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.concierge-handoff__btn--wa:hover {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.concierge-handoff__email {
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Responsive Compact Mobile Bottom Sheet */
+@media (max-width: 640px) {
+  .concierge-trigger {
+    right: 1rem;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    padding: 0.72rem 1.05rem;
+    font-size: 0.72rem;
+  }
+
+  .concierge-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-overlay) + 13);
+    background-color: rgba(9, 9, 11, 0.72);
+    backdrop-filter: blur(4px);
+  }
+
+  .concierge-drawer {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(86dvh, 640px);
+    border-radius: 1.25rem 1.25rem 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .concierge-drawer__grabber {
+    display: block;
+    width: 2.5rem;
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--line-strong);
+    margin: 0.5rem auto 0;
+    flex-shrink: 0;
+  }
+
+  .concierge-header {
+    padding: 0.65rem 0.95rem 0.8rem;
+  }
+
+  .concierge-handoff {
+    padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+  }
+
+  .concierge-handoff__email {
+    max-width: 132px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concierge-drawer {
+    animation: none !important;
+  }
+
+  .concierge-trigger,
+  .concierge-proof-card,
+  .concierge-brief-cta-btn,
+  .concierge-composer__send {
+    transition: none !important;
+  }
+
+  .concierge-trigger:hover,
+  .concierge-brief-cta-btn:hover,
+  .concierge-composer__send:not(:disabled):hover {
+    transform: none !important;
+  }
+}
