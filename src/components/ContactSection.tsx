@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Mail,
+  MessageCircle,
+  Phone,
+} from 'lucide-react';
 import { siteConfig } from '@/config/siteConfig';
 import { useAvailability } from '@/context/AvailabilityContext';
 import './ContactSection.css';
@@ -81,10 +88,25 @@ export function ContactSection() {
                   <Mail size={14} aria-hidden="true" />
                   <span>Send Email</span>
                 </a>
+
+                <a
+                  href={siteConfig.contact.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-secondary"
+                >
+                  <MessageCircle size={14} aria-hidden="true" />
+                  <span>WhatsApp</span>
+                </a>
+
+                <a href={siteConfig.contact.telUrl} className="btn-secondary">
+                  <Phone size={14} aria-hidden="true" />
+                  <span>Call {siteConfig.contact.phone}</span>
+                </a>
               </div>
             </div>
 
-            <div className="contact__socials" aria-label="Social links">
+            <div className="contact__socials" aria-label="Contact and social links">
               {siteConfig.socialLinks.map((social) => (
                 <a
                   key={social.id}
