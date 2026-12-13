@@ -89,6 +89,77 @@ async function fetchWithTimeout(
   }
 }
 
+interface TelegramChat {
+  id?: number | string;
+  type?: string;
+}
+
+interface TelegramUpdate {
+  message?: { chat?: TelegramChat };
+  my_chat_member?: { chat?: TelegramChat };
+}
+
+function isValidTelegramChatId(id: unknown): id is number | string {
+  return (
+    (typeof id === 'number' && Number.isFinite(id)) ||
+    (typeof id === 'string' && id.trim().length > 0)
+  );
+}
+
+function extractPrivateChatId(updates: TelegramUpdate[]): string | null {
+  for (let i = updates.length - 1; i >= 0; i -= 1) {
+    const update = updates[i];
+    const candidates = [update?.message?.chat, update?.my_chat_member?.chat];
+    for (const chat of candidates) {
+      if (chat?.type === 'private' && isValidTelegramChatId(chat.id)) {
+        return String(chat.id).trim();
+      }
+    }
+  }
+
+  for (let i = updates.length - 1; i >= 0; i -= 1) {
+    const update = updates[i];
+    const candidates = [update?.message?.chat, update?.my_chat_member?.chat];
+    for (const chat of candidates) {
+      if (!chat?.type && isValidTelegramChatId(chat?.id)) {
+        return String(chat.id).trim();
+      }
+    }
+  }
+
+  return null;
+}
+
+async function resolveTelegramChatId(
+  token: string,
+  configuredChatId: string
+): Promise<string | null> {
+  if (configuredChatId) {
+    return configuredChatId;
+  }
+
+  try {
+    const updatesRes = await fetchWithTimeout(
+      `https://api.telegram.org/bot${token}/getUpdates`,
+      { method: 'GET' }
+    );
+    if (!updatesRes.ok) return null;
+
+    const updatesData = (await updatesRes.json().catch(() => null)) as {
+      ok?: boolean;
+      result?: TelegramUpdate[];
+    } | null;
+
+    if (!updatesData || updatesData.ok === false || !Array.isArray(updatesData.result)) {
+      return null;
+    }
+
+    return extractPrivateChatId(updatesData.result);
+  } catch {
+    return null;
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
 
@@ -102,7 +173,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET') {
     const channels = {
       geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
-      telegramConfigured: Boolean(telegramToken && telegramChatId),
+      telegramConfigured: Boolean(telegramToken),
       web3formsConfigured: Boolean(web3formsKey),
       appsScriptConfigured: Boolean(appsScriptUrl),
       supabaseConfigured: Boolean(supabase.url && supabase.writeKey),
@@ -197,7 +268,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const dispatches: Array<Promise<string | null>> = [];
 
   // 1. Free Telegram Bot instant mobile alert ($0)
-  if (telegramToken && telegramChatId) {
+  if (telegramToken) {
     const text = [
       'New Portfolio Client Brief',
       `Name: ${lead.name}`,
@@ -208,19 +279,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     ].join('\n');
 
     dispatches.push(
-      fetchWithTimeout(
-        `https://api.telegram.org/bot${telegramToken}/sendMessage`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: telegramChatId,
-            text,
-          }),
+      (async () => {
+        try {
+          const resolvedChatId = await resolveTelegramChatId(
+            telegramToken,
+            telegramChatId
+          );
+          if (!resolvedChatId) return null;
+
+          const tgRes = await fetchWithTimeout(
+            `https://api.telegram.org/bot${telegramToken}/sendMessage`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                chat_id: resolvedChatId,
+                text,
+              }),
+            }
+          );
+          if (!tgRes.ok) return null;
+          const tgPayload = (await tgRes.json().catch(() => null)) as {
+            ok?: boolean;
+          } | null;
+          return tgPayload?.ok === false ? null : 'telegram';
+        } catch {
+          return null;
         }
-      )
-        .then((tgRes) => (tgRes.ok ? 'telegram' : null))
-        .catch(() => null)
+      })()
     );
   }
 
@@ -229,7 +315,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     dispatches.push(
       fetchWithTimeout('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify({
           access_key: web3formsKey,
           subject: `Portfolio Inquiry: ${lead.projectType} — ${lead.name}`,
@@ -243,10 +332,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       })
         .then(async (wfRes) => {
           if (!wfRes.ok) return null;
-          const payload = (await wfRes.json().catch(() => null)) as {
-            success?: boolean;
+          const data = (await wfRes.json().catch(() => null)) as {
+            success?: unknown;
           } | null;
-          return payload?.success === false ? null : 'email-web3forms';
+          return data?.success === true ? 'email-web3forms' : null;
         })
         .catch(() => null)
     );

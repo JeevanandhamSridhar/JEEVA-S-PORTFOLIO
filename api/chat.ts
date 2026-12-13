@@ -17,6 +17,11 @@ interface ChatRequestBody {
 }
 
 const GEMINI_TIMEOUT_MS = 8000;
+const GEMINI_MODELS = [
+  'gemini-flash-lite-latest',
+  'gemini-3-flash-preview',
+  'gemini-flash-latest',
+] as const;
 
 const PORTFOLIO_SYSTEM_CONTEXT = `You are the portfolio assistant for JEEVANANDHAM S (Jeeva), a Creative Developer & Full-Stack Builder.
 Answer concisely, warmly, and honestly using ONLY these verified facts—never invent clients, awards, metrics, or unavailable projects:
@@ -97,46 +102,66 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
-        geminiKey
-      )}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: `${PORTFOLIO_SYSTEM_CONTEXT}\n${availabilityLine}` }],
-          },
-          contents: [{ role: 'user', parts: [{ text: userMessage }] }],
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 280,
-          },
-        }),
-      }
-    );
+    const requestBody = JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: `${PORTFOLIO_SYSTEM_CONTEXT}\n${availabilityLine}` }],
+      },
+      contents: [{ role: 'user', parts: [{ text: userMessage }] }],
+      generationConfig: {
+        temperature: 0.4,
+        maxOutputTokens: 280,
+      },
+    });
 
-    if (!response.ok) {
-      // Gracefully fall back on quota (429), auth, or upstream errors
-      return res.status(200).json({ mode: 'deterministic', reply: null });
+    for (const model of GEMINI_MODELS) {
+      if (controller.signal.aborted) break;
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+            geminiKey
+          )}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: requestBody,
+          }
+        );
+
+        if (!response.ok) {
+          continue;
+        }
+
+        const data = (await response.json().catch(() => null)) as {
+          candidates?: Array<{
+            content?: {
+              parts?: Array<{ text?: string; thought?: boolean }>;
+            };
+          }>;
+        } | null;
+
+        const parts = data?.candidates?.[0]?.content?.parts;
+        const replyText = Array.isArray(parts)
+          ? parts
+              .filter((part) => !part?.thought && typeof part?.text === 'string')
+              .map((part) => part.text as string)
+              .join('')
+              .trim() || null
+          : null;
+
+        if (replyText) {
+          return res.status(200).json({
+            mode: 'gemini',
+            reply: replyText,
+          });
+        }
+      } catch {
+        // Continue trying fallback models unless the 8s request timeout fired
+        if (controller.signal.aborted) break;
+      }
     }
 
-    const data = (await response.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
-
-    const replyText =
-      data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
-
-    return res.status(200).json({
-      mode: replyText ? 'gemini' : 'deterministic',
-      reply: replyText,
-    });
-  } catch {
     return res.status(200).json({ mode: 'deterministic', reply: null });
   } finally {
     clearTimeout(timeout);
