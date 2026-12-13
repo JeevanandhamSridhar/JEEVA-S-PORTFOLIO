@@ -1,5 +1,5 @@
 export interface SocialLink {
-  id: 'email' | 'linkedin' | 'github';
+  id: 'email' | 'whatsapp' | 'call' | 'linkedin' | 'github';
   label: string;
   handle: string;
   href: string;
@@ -26,6 +26,14 @@ export interface ExperienceEntry {
   summaryPoints: string[];
 }
 
+const rawWhatsappEnv = (import.meta.env.VITE_WHATSAPP_NUMBER || '').trim();
+const whatsappDigits =
+  rawWhatsappEnv.replace(/[^\d]/g, '') || '919025864446';
+const formattedPhone =
+  whatsappDigits === '919025864446'
+    ? '+91 9025864446'
+    : `+${whatsappDigits}`;
+
 export const siteConfig = {
   brand: {
     fullName: 'JEEVANANDHAM S',
@@ -45,11 +53,15 @@ export const siteConfig = {
     statement:
       import.meta.env.VITE_AVAILABILITY_STATUS ||
       'Open for Software Engineering roles, freelance builds & creative product collaborations.',
-    responseNote: 'Direct response via email or LinkedIn.',
+    responseNote: 'Direct response via email, WhatsApp, or LinkedIn.',
   },
 
   contact: {
     email: 'jeevasridhar80@gmail.com',
+    phone: formattedPhone,
+    whatsappNumber: whatsappDigits,
+    whatsappUrl: `https://wa.me/${whatsappDigits}`,
+    telUrl: `tel:+${whatsappDigits}`,
     linkedin: 'https://www.linkedin.com/in/jeevanandham-sridhar/',
     github: 'https://github.com/JeevanandhamSridhar',
     existingRepo: 'https://github.com/JeevanandhamSridhar/My_Portfolio',
@@ -61,6 +73,20 @@ export const siteConfig = {
       label: 'Email',
       handle: 'jeevasridhar80@gmail.com',
       href: 'mailto:jeevasridhar80@gmail.com',
+      external: false,
+    },
+    {
+      id: 'whatsapp',
+      label: 'WhatsApp',
+      handle: formattedPhone,
+      href: `https://wa.me/${whatsappDigits}`,
+      external: true,
+    },
+    {
+      id: 'call',
+      label: 'Call',
+      handle: formattedPhone,
+      href: `tel:+${whatsappDigits}`,
       external: false,
     },
     {
