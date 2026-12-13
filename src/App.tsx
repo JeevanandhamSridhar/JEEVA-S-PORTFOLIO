@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from '@/components/Navbar';
+import { ConciergeChat } from '@/components/ConciergeChat';
 import { HomePage } from '@/pages/HomePage';
 import { AvailabilityProvider } from '@/context/AvailabilityContext';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -163,6 +164,8 @@ function PortfolioShell() {
           element={<HomePage onNavigateSection={handleNavigateSection} />}
         />
       </Routes>
+
+      <ConciergeChat />
     </>
   );
 }
