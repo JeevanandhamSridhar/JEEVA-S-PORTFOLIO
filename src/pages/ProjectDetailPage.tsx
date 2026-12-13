@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Code2, Globe } from 'lucide-react';
 import { getAdjacentProjects, getProjectBySlug } from '@/data/projects';
+import { ErrorPage } from '@/pages/ErrorPage';
 import './ProjectDetailPage.css';
 
 export function ProjectDetailPage() {
@@ -13,20 +14,7 @@ export function ProjectDetailPage() {
   }, [slug]);
 
   if (!project) {
-    return (
-      <main className="case-study">
-        <div className="container">
-          <Link to="/" className="case-study__back">
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>Back to Portfolio</span>
-          </Link>
-          <h1 className="case-study__title">Project slot not found</h1>
-          <p className="case-study__lead" style={{ marginTop: '1rem' }}>
-            No matching project entry exists in <code>src/data/projects.ts</code>.
-          </p>
-        </div>
-      </main>
-    );
+    return <ErrorPage mode="project-missing" />;
   }
 
   const { next } = getAdjacentProjects(project.slug);
